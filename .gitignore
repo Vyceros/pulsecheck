@@ -1,0 +1,4 @@
+/pulsecheck
+*.exe
+*.db
+.env
