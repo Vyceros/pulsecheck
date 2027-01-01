@@ -1,0 +1,7 @@
+checks:
+  - name: Go website
+    url: https://go.dev
+  - name: Personal website
+    url: https://kurashvili.website
+  - name: Broken website
+    url: https://kurashvili.website/does-not-exist

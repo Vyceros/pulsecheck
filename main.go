@@ -6,6 +6,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/Vyceros/pulsecheck/internal/checker"
 )
 
 func main() {
@@ -21,7 +23,7 @@ func main() {
 			target = "https://" + target
 		}
 
-		result := check(client, target)
+		result := checker.Check(client, target)
 
 		printResult(result)
 
@@ -29,37 +31,7 @@ func main() {
 
 }
 
-type Result struct {
-	URL        string
-	StatusCode int
-	Duration   time.Duration
-	Err        error
-}
-
-func check(client *http.Client, url string) Result {
-
-	start := time.Now()
-	resp, err := client.Get(url)
-	duration := time.Since(start)
-	if err != nil {
-
-		return Result{
-			URL:      url,
-			Duration: duration,
-			Err:      err,
-		}
-
-	}
-
-	defer resp.Body.Close()
-	return Result{
-		URL:        url,
-		StatusCode: resp.StatusCode,
-		Duration:   duration,
-	}
-}
-
-func printResult(r Result) {
+func printResult(r checker.Result) {
 
 	target, err, code, duration := r.URL, r.Err, r.StatusCode, r.Duration.Round(time.Millisecond)
 
