@@ -2,3 +2,4 @@
 *.exe
 *.db
 .env
+/ROADMAP.md
