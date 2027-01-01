@@ -5,3 +5,5 @@ checks:
     url: https://kurashvili.website
   - name: Broken website
     url: https://kurashvili.website/does-not-exist
+
+timeout: 10s

@@ -2,21 +2,29 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"strings"
 	"time"
 
 	"github.com/Vyceros/pulsecheck/internal/checker"
+	"github.com/Vyceros/pulsecheck/internal/config"
 )
 
 func main() {
 
-	if len(os.Args) < 2 {
-		fmt.Println("usage: go run . <url1> [url2 ...]")
-		os.Exit(1)
+	cfg, err := config.Load("config.yaml")
+
+	if err != nil {
+		log.Fatalf("%v", err)
 	}
-	client := &http.Client{Timeout: 10 * time.Second}
+
+	client := &http.Client{Timeout: cfg.Timeout}
+
+	for _, c := range cfg.Checks {
+		printResult(checker.Check(client, c.URL))
+	}
 
 	for _, target := range os.Args[1:] {
 		if !strings.HasPrefix(target, "http://") && !strings.HasPrefix(target, "https://") {

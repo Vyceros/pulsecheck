@@ -3,8 +3,10 @@ package config
 import (
 	"errors"
 	"fmt"
-	"github.com/goccy/go-yaml"
 	"os"
+	"time"
+
+	"github.com/goccy/go-yaml"
 )
 
 type Check struct {
@@ -13,18 +15,32 @@ type Check struct {
 }
 
 type Config struct {
-	Checks []Check `yaml:"checks"`
+	Checks  []Check       `yaml:"checks"`
+	Timeout time.Duration `yaml:"timeout"`
 }
 
 func Load(path string) (Config, error) {
-	// 1. READ: os.ReadFile(path) gives you data and err
-	//    on error: return Config{}, fmt.Errorf("read config: %w", err)
 
-	// 2. PARSE: declare var cfg Config, then call yaml.Unmarshal(data, &cfg)
-	//    on error: same pattern, with "parse config: %w"
+	data, err := os.ReadFile(path)
 
-	// 3. VALIDATE: if len(cfg.Checks) == 0
-	//    return Config{}, errors.New("no checks defined")
+	if err != nil {
+		return Config{}, fmt.Errorf("Read config : %w", err)
+	}
 
-	// 4. return cfg, nil
+	var cfg Config
+
+	err = yaml.Unmarshal(data, &cfg)
+
+	if err != nil {
+		return Config{}, fmt.Errorf("Parse config: %w", err)
+
+	}
+
+	if len(cfg.Checks) == 0 {
+		return Config{}, errors.New("No checks defined")
+
+	}
+
+	return cfg, nil
+
 }
