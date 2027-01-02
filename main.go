@@ -5,7 +5,6 @@ import (
 	"log"
 	"net/http"
 	"os"
-	"strings"
 	"time"
 
 	"github.com/Vyceros/pulsecheck/internal/checker"
@@ -21,38 +20,39 @@ func main() {
 	}
 
 	client := &http.Client{Timeout: cfg.Timeout}
+	anyDown := false
 
 	for _, c := range cfg.Checks {
-		printResult(checker.Check(client, c.URL))
+
+		result := checker.Check(client, c.URL)
+
+		printResult(c.Name, result)
+
+		if result.Err != nil || result.StatusCode >= 400 {
+			anyDown = true
+		}
 	}
 
-	for _, target := range os.Args[1:] {
-		if !strings.HasPrefix(target, "http://") && !strings.HasPrefix(target, "https://") {
-			target = "https://" + target
-		}
-
-		result := checker.Check(client, target)
-
-		printResult(result)
-
+	if anyDown {
+		os.Exit(1)
 	}
 
 }
 
-func printResult(r checker.Result) {
+func printResult(name string, r checker.Result) {
 
 	target, err, code, duration := r.URL, r.Err, r.StatusCode, r.Duration.Round(time.Millisecond)
 
 	if err != nil {
-		fmt.Printf("[DOWN]: %s -> [Error]: %v\n", target, err)
+		fmt.Printf("[DOWN]: %s (%s) -> [Error]: %v\n", name, target, err)
 	}
 
 	if code >= 400 {
-		fmt.Printf("[DOWN]: %s -> [Code]: %v\n", target, code)
+		fmt.Printf("[DOWN]: %s (%s) -> [Code]: %v\n", name, target, code)
 	}
 
 	if code >= 200 && code <= 399 {
-		fmt.Printf("[UP]: %v\n[Code]: %v\n[Duration]:%v\n", target, code, duration)
+		fmt.Printf("[UP]: %v [Code]: %v [Duration]:%v\n", target, code, duration)
 	}
 
 }

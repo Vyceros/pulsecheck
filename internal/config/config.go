@@ -41,6 +41,16 @@ func Load(path string) (Config, error) {
 
 	}
 
+	if cfg.Timeout == 0 {
+		cfg.Timeout = 10 * time.Second
+	}
+
+	for i, c := range cfg.Checks {
+		if c.URL == "" {
+			return Config{}, fmt.Errorf("check %d (%q) has no url", i+1, c.Name)
+		}
+	}
+
 	return cfg, nil
 
 }
